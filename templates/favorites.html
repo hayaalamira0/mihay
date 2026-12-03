@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}المفضلة | MiHay TechZone 💻❤️{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1 class="sec-title">مفضلتي</h1>
+  <div class="grid" id="fav-grid">
+    {% for p in products %}
+    <article class="card" data-id="{{ p.id }}" hidden>
+      <button class="fav" type="button" data-id="{{ p.id }}" aria-label="إزالة من المفضلة" aria-pressed="true">♥</button>
+      <div class="shot">{{ device_svg(p) }}</div>
+      <h3><a href="/product/{{ p.id }}">{{ p.name }}</a></h3>
+      <p class="muted">{{ p.brand }} | {{ p.year }}</p>
+      <div class="meta"><strong>${{ p.price|int }}</strong><span class="rate">★ {{ p.rating }}</span></div>
+    </article>
+    {% endfor %}
+  </div>
+  <p id="fav-empty" class="empty" hidden>ما أضفتي أي جهاز للمفضلة بعد. اضغطي ♡ على أي بطاقة.</p>
+</section>
+{% endblock %}

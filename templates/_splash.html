@@ -1,0 +1,136 @@
+<div id="splash" aria-hidden="true">
+  <canvas id="sxNet"></canvas>
+  <div class="sx-aurora"><i></i><i></i><i></i></div>
+
+  <div class="sx-stage">
+    <div class="sx-core">
+      <div class="sx-ring r1"></div>
+      <div class="sx-ring r2"></div>
+      <div class="sx-ring r3"></div>
+      <div class="sx-orbit">
+        <span style="--a:0deg"><b>📱</b></span>
+        <span style="--a:60deg"><b>⌚</b></span>
+        <span style="--a:120deg"><b>💻</b></span>
+        <span style="--a:180deg"><b>🎧</b></span>
+        <span style="--a:240deg"><b>📷</b></span>
+        <span style="--a:300deg"><b>🔋</b></span>
+      </div>
+      <div class="sx-orb"><span>M</span></div>
+    </div>
+
+    <h1 class="sx-brand"><span>MiHay</span> <em>TechZone</em></h1>
+    <p class="sx-tag" id="sxTag"></p>
+
+    <div class="sx-load">
+      <div class="sx-bar"><i id="sxFill"></i></div>
+      <b id="sxPct">0%</b>
+    </div>
+    <div class="sx-skip">اضغطي للتخطي</div>
+  </div>
+</div>
+
+<style>
+body #splash{position:fixed;inset:0;z-index:99999;overflow:hidden;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(ellipse at 50% 40%,#16204a 0%,#0a1024 55%,#05070f 100%);
+  transition:opacity .9s ease,transform .9s ease,visibility .9s}
+body #splash.done{opacity:0;visibility:hidden;transform:scale(1.06);pointer-events:none}
+#sxNet{position:absolute;inset:0;width:100%;height:100%}
+
+/* الشفق */
+.sx-aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:sxFloat 9s ease-in-out infinite}
+.sx-aurora i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#2563eb}
+.sx-aurora i:nth-child(2){width:40vmax;height:40vmax;right:-10vmax;bottom:-12vmax;background:#7c3aed;animation-delay:-3s}
+.sx-aurora i:nth-child(3){width:28vmax;height:28vmax;left:40%;top:55%;background:#ec4899;opacity:.28;animation-delay:-6s}
+
+.sx-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px}
+
+/* النواة */
+.sx-core{position:relative;width:150px;height:150px;display:grid;place-items:center;animation:sxRise .9s both}
+.sx-orb{position:relative;z-index:2;width:90px;height:90px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#bae6fd,#3b82f6 45%,#6d28d9);
+  box-shadow:0 0 70px rgba(99,102,241,.85),inset 0 -8px 18px rgba(0,0,0,.35);animation:sxPulse 2.4s ease-in-out infinite}
+.sx-orb span{font-size:42px;font-weight:900;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+.sx-ring{position:absolute;border-radius:50%;border:2px solid transparent}
+.sx-ring.r1{inset:0;border-top-color:#38bdf8;border-bottom-color:#a78bfa;animation:sxSpin 2.6s linear infinite}
+.sx-ring.r2{inset:-16px;border-left-color:#f472b6;border-right-color:#60a5fa;animation:sxSpin 4.2s linear infinite reverse}
+.sx-ring.r3{inset:-34px;border:1px dashed rgba(148,163,184,.45);animation:sxSpin 12s linear infinite}
+
+/* الأيقونات المدارية */
+.sx-orbit{position:absolute;left:50%;top:50%;width:0;height:0;animation:sxSpin 14s linear infinite}
+.sx-orbit span{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(var(--a)) translateX(122px)}
+.sx-orbit b{position:absolute;left:-21px;top:-21px;width:42px;height:42px;display:grid;place-items:center;font-size:22px;border-radius:50%;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);animation:sxCounter 14s linear infinite}
+
+/* النص */
+.sx-brand{margin:78px 0 8px;font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:.5px;animation:sxRise .9s .25s both}
+.sx-brand em{font-style:normal;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6,#60a5fa);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sxShine 4s linear infinite}
+.sx-tag{margin:0;min-height:28px;font-size:clamp(15px,2.2vw,20px);opacity:.85;animation:sxRise .9s .45s both}
+.sx-tag::after{content:"|";margin-inline-start:2px;animation:sxBlink .8s steps(1) infinite}
+
+/* التحميل */
+.sx-load{display:flex;align-items:center;gap:14px;margin-top:34px;width:min(380px,76vw);animation:sxRise .9s .6s both}
+.sx-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.sx-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#8b5cf6,#f472b6);box-shadow:0 0 14px rgba(139,92,246,.9)}
+.sx-load b{min-width:44px;font-size:14px;font-variant-numeric:tabular-nums;opacity:.9}
+.sx-skip{margin-top:18px;font-size:12px;opacity:.4;animation:sxRise .9s .8s both}
+
+@keyframes sxSpin{to{transform:rotate(360deg)}}
+@keyframes sxCounter{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(calc(var(--a) * -1 - 360deg))}}
+@keyframes sxPulse{50%{transform:scale(1.07);box-shadow:0 0 95px rgba(99,102,241,1),inset 0 -8px 18px rgba(0,0,0,.35)}}
+@keyframes sxFloat{50%{transform:translate(40px,30px) scale(1.12)}}
+@keyframes sxShine{to{background-position:300% 0}}
+@keyframes sxRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes sxBlink{50%{opacity:0}}
+</style>
+
+<script>
+(function(){
+  const s=document.getElementById('splash'),c=document.getElementById('sxNet');
+  if(!s||!c)return;
+
+  /* شبكة الجزيئات */
+  const x=c.getContext('2d');let w,h,P=[],mx=-999,my=-999;
+  function size(){
+    w=c.width=innerWidth;h=c.height=innerHeight;
+    P=Array.from({length:Math.min(90,Math.floor(w*h/16000))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}));
+  }
+  size();addEventListener('resize',size);
+  s.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+  (function loop(){
+    if(!document.body.contains(s))return;
+    x.clearRect(0,0,w,h);
+    for(const p of P){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;
+      if(p.y<0||p.y>h)p.vy*=-1;
+      x.fillStyle='rgba(147,197,253,.8)';x.beginPath();x.arc(p.x,p.y,1.6,0,6.283);x.fill();
+    }
+    for(let i=0;i<P.length;i++){
+      for(let j=i+1;j<P.length;j++){
+        const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=dx*dx+dy*dy;
+        if(d<14000){x.strokeStyle='rgba(99,140,255,'+((1-d/14000)*.35)+')';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke();}
+      }
+      const mdx=P[i].x-mx,mdy=P[i].y-my,md=mdx*mdx+mdy*mdy;
+      if(md<22000){x.strokeStyle='rgba(244,114,182,'+((1-md/22000)*.6)+')';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(mx,my);x.stroke();}
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* كتابة الشعار */
+  const tag=document.getElementById('sxTag'),txt='قارني بين الأجهزة، اختاري الأفضل بثقة';
+  let k=0;
+  const ti=setInterval(()=>{tag.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(ti)},70);
+
+  /* شريط التحميل والعدّاد */
+  const fill=document.getElementById('sxFill'),pct=document.getElementById('sxPct'),T=4200,t0=performance.now();
+  (function prog(){
+    const p=Math.min(1,(performance.now()-t0)/T),e=1-Math.pow(1-p,2.2);
+    fill.style.width=(e*100)+'%';
+    pct.textContent=Math.round(e*100)+'%';
+    if(p<1)requestAnimationFrame(prog);
+    else setTimeout(()=>s.click(),350); /* بيشغّل finish() بـ splash.js */
+  })();
+})();
+</script>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}المقارنة | TechZone{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1 class="sec-title">قارني بين جهازين</h1>
+  <form class="filters" method="get" action="/compare">
+    <select name="a">
+      {% for p in allp %}<option value="{{ p.id }}" {{ 'selected' if p.id == a.id }}>{{ p.name }} ({{ p.year }})</option>{% endfor %}
+    </select>
+    <select name="b">
+      {% for p in allp %}<option value="{{ p.id }}" {{ 'selected' if p.id == b.id }}>{{ p.name }} ({{ p.year }})</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">قارني</button>
+  </form>
+
+  <div class="compare-card big">
+    <div class="cc-head">
+      <div><span class="dot a"></span>{{ a.name }}</div>
+      <span class="vs">VS</span>
+      <div><span class="dot b"></span>{{ b.name }}</div>
+    </div>
+    {% for label, va, vb in rows %}
+    <div class="row">
+      <span class="lbl">{{ label }}</span>
+      <div class="bars">
+        <i class="bar a" style="--w:{{ va }}%"></i>
+        <i class="bar b" style="--w:{{ vb }}%"></i>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="specs">السعر: ${{ a.price|int }} مقابل ${{ b.price|int }} (الأرخص أفضل)</p>
+    <p class="verdict">
+      {% if winner %}الأفضل بالمجمل: {{ winner.name }} 🏆{% else %}تعادل بين الجهازين 🤝{% endif %}
+    </p>
+  </div>
+  <div style="text-align:center;margin-top:24px">
+    <h2 class="sec-title">رادار المقارنة 🎯</h2>
+    <svg id="radar" viewBox="0 0 340 340" style="width:100%;max-width:380px"></svg>
+    <p class="muted"><span class="dot a"></span>{{ a.name }} &nbsp; <span class="dot b"></span>{{ b.name }}</p>
+  </div>
+  <script>
+  (function () {
+    var rows = {{ rows|tojson }};
+    var svg = document.getElementById('radar'), cx = 170, cy = 170, R = 110, n = rows.length;
+    var NS = 'http://www.w3.org/2000/svg';
+    function pt(i, v) { var ang = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + R * v / 100 * Math.cos(ang), cy + R * v / 100 * Math.sin(ang)]; }
+    function el(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+    [25, 50, 75, 100].forEach(function (lv) {
+      el('polygon', { points: rows.map(function (_, i) { return pt(i, lv).join(','); }).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-opacity': .15 });
+    });
+    rows.forEach(function (r, i) {
+      var p = pt(i, 100), q = pt(i, 124);
+      el('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], stroke: 'currentColor', 'stroke-opacity': .15 });
+      var t = el('text', { x: q[0], y: q[1], 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 13, fill: 'currentColor' });
+      t.textContent = r[0];
+    });
+    function poly(idx, color) {
+      var g = el('polygon', { points: rows.map(function (r, i) { return pt(i, r[idx]).join(','); }).join(' '), fill: color, 'fill-opacity': .25, stroke: color, 'stroke-width': 2.5 });
+      g.style.transformOrigin = '170px 170px';
+      g.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
+    }
+    poly(1, '#3b82f6'); poly(2, '#f97316');
+  })();
+  </script>
+</section>
+{% endblock %}

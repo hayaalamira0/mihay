@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}تعليقاتي | TechZone{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1 class="sec-title">سجل تعليقاتي</h1>
+  {% for r in reviews %}
+  <article class="review">
+    <div class="rv-head">
+      <a class="link" href="/product/{{ r.product_id }}">{{ r.product.name }}</a>
+      <span class="rate">{{ '★' * r.stars }}{{ '☆' * (5 - r.stars) }}</span>
+      <span class="muted">{{ r.created_at.strftime('%Y-%m-%d') }}</span>
+    </div>
+    <p>{{ r.comment }}</p>
+  </article>
+  {% else %}
+  <p class="empty">ما كتبتي أي تعليق بعد.</p>
+  {% endfor %}
+</section>
+{% endblock %}
+

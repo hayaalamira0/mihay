@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول | MiHay TechZone 💻❤️{% endblock %}
+{% block content %}
+<section class="wrap auth">
+  <form class="auth-card" method="post">
+    <h1>أهلاً بعودتك 👋</h1>
+    {% for m in get_flashed_messages() %}<p class="alert">{{ m }}</p>{% endfor %}
+    <label>الإيميل<input type="email" name="email" required></label>
+    <label>كلمة السر<input type="password" name="password" required></label>
+    <button class="btn btn-primary" type="submit">دخول</button>
+    <p class="muted">ما عندك حساب؟ <a class="link" href="/register">سجّلي هون</a></p>
+  </form>
+</section>
+{% endblock %}

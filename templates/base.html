@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ text_dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MiHay TechZone 💻❤️{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tz-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+      try {
+        if (sessionStorage.getItem('splashSeen')) document.documentElement.classList.add('splash-seen');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='splash.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='fx.css') }}">
+  <script defer src="{{ url_for('static', filename='fx.js') }}"></script>
+</head>
+<body>
+
+  {% include "_splash.html" %}
+
+  <header class="site-header">
+    <div class="wrap header-row">
+     
+      <a class="logo" href="/">MiHay <b>TechZone</b> 💻❤️</a>
+      <a href="/recommend" class="btn btn-primary">اقتراح ذكي</a>
+      
+     <nav class="nav" aria-label="menu">
+      {% if is_admin %}<a href="/admin" class="btn btn-ghost" title="لوحة التحكم"><span class="ni">🛠️</span><span class="nt">لوحة التحكم</span></a>{% endif %}
+      {% if current_user.is_authenticated %}<a href="/profile" class="btn btn-ghost" title="ملفي"><span class="ni">👤</span><span class="nt">ملفي</span></a>{% endif %}
+      {% set ICONS = {'phone':'📱','watch':'⌚','laptop':'💻','headphone':'🎧','charger':'🔋','camera':'📷','monitor':'🖥️','keyboard':'⌨️','mouse':'🖱️','tablet':'📲','cable':'🔌','stand':'🧰'} %}
+{% for c in CATS %}<a href="/products?category={{ c }}" title="{{ t('nav_' + c) }}"><span class="ni">{{ ICONS.get(c,'📦') }}</span><span class="nt">{{ t('nav_' + c) }}</span></a>{% endfor %}
+<a href="/offers" title="{{ t('nav_offers') }}"><span class="ni">🔥</span><span class="nt">{{ t('nav_offers') }}</span></a>
+<a href="/compare" title="{{ t('nav_compare') }}"><span class="ni">⚖️</span><span class="nt">{{ t('nav_compare') }}</span></a>
+<a href="/challenges" title="{{ t('nav_challenges') }}"><span class="ni">🎮</span><span class="nt">{{ t('nav_challenges') }}</span></a>
+<a href="/favorites" title="{{ t('nav_favs') }}"><span class="ni">❤️</span><span class="nt">{{ t('nav_favs') }}</span></a>
+<a href="/plans" title="{{ t('nav_plans') }}"><span class="ni">⭐</span><span class="nt">{{ t('nav_plans') }}</span></a>
+<a href="/upgrade" title="هل أبدّل؟"><span class="ni">🔄</span><span class="nt">هل أبدّل؟</span></a></nav>
+      <div class="actions">
+  <div class="lang-dd" id="langDd">
+  <button type="button" class="lang-btn" id="langBtn" aria-label="Language" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
+    <span>{{ lang|upper }}</span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <ul class="lang-menu">
+    {% for code in LANGS %}
+    <li><a href="/lang/{{ code }}" class="{{ 'on' if code == lang }}"><b>{{ code|upper }}</b> {{ LANGS[code][0] }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+<button type="button" class="icon-btn" id="shareBtn" aria-label="مشاركة" title="مشاركة">🔗</button>
+  <button id="theme-toggle" class="icon-btn" type="button" aria-label="theme">
+    <span class="i-moon">🌙</span><span class="i-sun">☀️</span>
+  </button>
+  {% if current_user.is_authenticated %}
+  <a class="muted" href="/profile" title="ملفي الشخصي">👤 {{ current_user.username }}</a>
+  {% if premium %}<span class="badge">{{ t('premium') }}</span>{% endif %}
+  <a class="btn btn-ghost" href="/my-reviews">{{ t('my_reviews') }}</a>
+  <a class="btn btn-ghost" href="/logout">{{ t('logout') }}</a>
+  {% else %}
+  <a class="btn btn-ghost" href="/login">{{ t('login') }}</a>
+  <a class="btn btn-primary" href="/register">{{ t('register') }}</a>
+  {% endif %}
+</div>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 MiHay TechZone 💻❤️ — مشروع هندسة البرمجيات</div>
+  </footer>
+
+  <script>window.TZ_USER = {{ 'true' if current_user.is_authenticated  else 'false' }}; window.TZ_FAVS = {{ fav_ids|tojson }};</script>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='splash.js') }}"></script>
+  <style>
+/* الأيقونات */
+.header-row{flex-wrap:wrap;row-gap:8px}
+.header-row .actions{margin-inline-start:auto}
+.nav{order:3;flex-basis:100%;max-width:max-content;margin-inline:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 10px;border-radius:999px;background:rgba(128,128,128,.08);border:1px solid rgba(128,128,128,.15);backdrop-filter:blur(10px)}
+.nav a{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;transition:background .2s,box-shadow .2s}
+.nav .nt{display:none}
+.nav .ni{font-size:22px;margin:0;transition:transform .2s}
+.nav a:hover{background:rgba(59,130,246,.14)}
+.nav a:hover .ni{transform:translateY(-2px) scale(1.2)}
+.nav a.active{background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 6px 16px rgba(59,130,246,.4)}
+.nav a::after{content:attr(title);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(-4px);padding:4px 10px;border-radius:8px;background:#111827;color:#fff;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.nav a:hover::after{opacity:1;transform:translateX(-50%)}
+/* اللغات */
+.lang-dd{position:relative}
+.lang-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);color:inherit;font:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:background .2s}
+.lang-btn:hover{background:rgba(59,130,246,.15)}
+.lang-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.lang-btn:hover svg:first-child{animation:globeSpin 1.4s linear infinite}
+.lang-btn .chev{width:14px;height:14px;transition:transform .25s}
+.lang-dd.open .chev{transform:rotate(180deg)}
+.lang-menu{position:fixed;top:0;left:0;min-width:170px;margin:0;padding:6px;list-style:none;border-radius:16px;background:var(--card,#fff);border:1px solid rgba(128,128,128,.2);box-shadow:0 16px 40px rgba(0,0,0,.2);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top;transition:.22s;z-index:10000}
+[data-theme="dark"] .lang-menu{background:#1b2130}
+.lang-menu.open{opacity:1;visibility:visible;transform:none}
+.lang-menu a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
+.lang-menu a:hover{background:rgba(59,130,246,.12)}
+.lang-menu a.on{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
+.lang-menu b{width:26px;font-size:12px;opacity:.8}
+@keyframes globeSpin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){
+  /* تمييز القسم الحالي */
+  document.querySelectorAll('.nav a').forEach(a=>{
+    const u=new URL(a.href);
+    if(u.pathname+u.search===location.pathname+location.search)a.classList.add('active');
+  });
+  /* أسهم التنقل بين الأقسام */
+  const links=[...document.querySelectorAll('.nav a[href^="/products?category="]')].map(a=>a.getAttribute('href'));
+  const cat=new URLSearchParams(location.search).get('category');
+  const i=(location.pathname==='/products'&&cat)?links.findIndex(h=>h.endsWith('category='+cat)):-1;
+  const hb=document.querySelectorAll('.hist-nav button');
+  if(hb.length===2){
+    hb[0].onclick=()=>{ i>=0 ? location.href=links[(i-1+links.length)%links.length] : history.back(); };
+    hb[1].onclick=()=>{ i>=0 ? location.href=links[(i+1)%links.length] : history.forward(); };
+  }
+  /* قائمة اللغات */
+  const dd=document.getElementById('langDd'),btn=document.getElementById('langBtn'),menu=dd.querySelector('.lang-menu');
+  document.body.appendChild(menu);
+  function place(){const r=btn.getBoundingClientRect();menu.style.top=(r.bottom+10)+'px';menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';}
+  function close(){menu.classList.remove('open');dd.classList.remove('open');btn.setAttribute('aria-expanded','false')}
+  btn.addEventListener('click',e=>{e.stopPropagation();const o=!menu.classList.contains('open');if(o)place();menu.classList.toggle('open',o);dd.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)});
+  document.addEventListener('click',close);
+  addEventListener('scroll',close,{passive:true});
+  addEventListener('resize',close);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
+</script>
+<div id="shareModal" class="sh-back" hidden>
+  <div class="sh-box" role="dialog" aria-label="مشاركة">
+    <button type="button" class="sh-x" id="shClose" aria-label="إغلاق">✕</button>
+    <h3>شاركي الموقع 🔗</h3>
+    <img id="shQr" alt="QR" width="160" height="160">
+    <div class="sh-row"><input id="shUrl" readonly><button type="button" id="shCopy">نسخ</button></div>
+    <div class="sh-apps">
+      <a id="shWa" target="_blank" rel="noopener" style="background:#25d366">واتساب</a>
+      <a id="shTg" target="_blank" rel="noopener" style="background:#229ed9">تيليجرام</a>
+      <a id="shFb" target="_blank" rel="noopener" style="background:#1877f2">فيسبوك</a>
+      <a id="shX" target="_blank" rel="noopener" style="background:#111">X</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.sh-back{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.sh-back[hidden]{display:none}
+.sh-box{position:relative;width:min(360px,90vw);padding:24px 20px;border-radius:22px;text-align:center;background:var(--card,#fff);color:inherit;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:shPop .25s ease}
+[data-theme="dark"] .sh-box{background:#1b2130}
+.sh-box h3{margin:0 0 14px}
+.sh-box img{border-radius:12px;background:#fff;padding:6px}
+.sh-x{position:absolute;top:10px;inset-inline-start:12px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer;opacity:.6}
+.sh-row{display:flex;gap:8px;margin:14px 0}
+.sh-row input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font-size:12px}
+.sh-row button{padding:0 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;font-weight:700;cursor:pointer}
+.sh-apps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-apps a{padding:10px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+@keyframes shPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+</style>
+
+<script>
+(function(){
+  const m=document.getElementById('shareModal'),url=document.getElementById('shUrl'),cp=document.getElementById('shCopy');
+  const $=id=>document.getElementById(id);
+  function open(){
+    const u=location.href,t=document.title,e=encodeURIComponent;
+    url.value=u;
+    $('shQr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+e(u);
+    $('shWa').href='https://wa.me/?text='+e(t+' '+u);
+    $('shTg').href='https://t.me/share/url?url='+e(u)+'&text='+e(t);
+    $('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+e(u);
+    $('shX').href='https://twitter.com/intent/tweet?url='+e(u)+'&text='+e(t);
+    cp.textContent='نسخ';
+    m.hidden=false;
+  }
+  function close(){m.hidden=true}
+  $('shareBtn').onclick=open;
+  $('shClose').onclick=close;
+  m.addEventListener('click',ev=>{if(ev.target===m)close()});
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+  cp.onclick=()=>{
+    (navigator.clipboard?navigator.clipboard.writeText(url.value):Promise.reject()).catch(()=>{url.select();document.execCommand('copy')});
+    cp.textContent='تم ✓';
+  };
+})();
+</script>
+<style>
+.header-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.header-row .logo{order:1}
+.header-row .actions{order:2}
+.header-row::after{content:"";order:2;flex:0 0 100%;height:0}
+.header-row .nav{order:3;flex:0 0 auto!important;width:max-content!important;max-width:100%!important;margin:6px auto 0!important;justify-content:center!important;overflow:visible!important}
+</style>
+  </body>
+  </html>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}الاشتراكات | MiHay TechZone{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1 class="sec-title">الاشتراكات ⭐</h1>
+  <p class="muted">اشتراك تجريبي للعرض فقط: بدون أي بيانات بطاقة. المشترك بيتخلص من الإعلانات وبيحصل على شارة «مميز».</p>
+  {% for m in get_flashed_messages() %}<p class="alert">{{ m }}</p>{% endfor %}
+
+  {% if current %}
+  <div class="sub-box">⭐ اشتراكك فعّال لحد <b>{{ current.expires_at.strftime('%Y-%m-%d %H:%M') }}</b></div>
+  {% endif %}
+
+  <div class="plans">
+    {% for key, plan in PLANS.items() %}
+    <article class="plan {{ 'best' if key == 'yearly' }}">
+      {% if key == 'yearly' %}<span class="tag">الأوفر</span>{% endif %}
+      <h3>{{ plan[0] }}</h3>
+      <p class="price">${{ plan[1] }}</p>
+      <p class="muted">{{ (plan[1] / plan[2])|round(2) }}$ باليوم</p>
+      <ul>
+        <li>بدون إعلانات</li>
+        <li>شارة عضو مميز</li>
+        <li>مدة: {{ plan[2] }} يوم</li>
+      </ul>
+      {% if current_user.is_authenticated %}
+      <form method="post" action="/subscribe/{{ key }}">
+        <button class="btn btn-primary" type="submit">اشتراك تجريبي</button>
+      </form>
+      {% else %}
+      <a class="btn btn-primary" href="/login">سجّلي دخول للاشتراك</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

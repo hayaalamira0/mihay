@@ -1,0 +1,23 @@
+{% macro card(p) %}
+{% set pct = offer_pct(p) %}
+<article class="card cat-{{ p.category }}">
+  <span class="cat-badge">{{ t('nav_' + p.category) }}</span>
+  {% if pct %}<span class="sale-badge">-{{ pct }}%</span>{% endif %}
+  <button class="fav" type="button" data-id="{{ p.id }}" aria-label="fav" aria-pressed="false">♡</button>
+  <div class="shot">{{ device_svg(p) }}</div>
+  <p class="brand">{{ p.brand }} · {{ p.year }}</p>
+  <h3><a href="/product/{{ p.id }}">{{ p.name }}</a></h3>
+  <ul class="chips">
+    {% for c in chips(p) %}<li>{{ c }}</li>{% endfor %}
+  </ul>
+  <div class="meta">
+    <div class="price-box">
+      <small>{{ t('price') }}</small>
+      {% if pct %}<s class="old">${{ p.price|int }}</s><strong class="new">${{ sale_price(p) }}</strong>
+      {% else %}<strong>${{ p.price|int }}</strong>{% endif %}
+    </div>
+    <span class="rate-pill">★ {{ p.rating }}</span>
+  </div>
+  <a class="btn btn-primary card-btn" href="/product/{{ p.id }}">{{ t('details') }}</a>
+</article>
+{% endmacro %}

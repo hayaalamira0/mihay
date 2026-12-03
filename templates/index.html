@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% set ICONS = {'phone':'📱','watch':'⌚','laptop':'💻','headphone':'🎧','charger':'🔋','camera':'📷','monitor':'🖥️','keyboard':'⌨️','mouse':'🖱️','tablet':'📲','cable':'🔌','stand':'🎥'} %}
+
+{% block content %}
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1>{{ t('hero_1') }}<br>{{ t('hero_2') }}</h1>
+    <p>{{ t('hero_text') }}</p>
+    <form class="search" action="/products" method="get" role="search">
+      <input type="search" name="q" placeholder="{{ t('search_ph') }}" aria-label="search">
+      <button class="btn btn-primary" type="submit">{{ t('search_btn') }}</button>
+    </form>
+  </div>
+  <div class="compare-card" id="compare">
+    <div class="cc-head">
+      <div><span class="dot a"></span>Galaxy S24</div>
+      <span class="vs">VS</span>
+      <div><span class="dot b"></span>iPhone 15</div>
+    </div>
+    {% for name, a, b in [('CPU', 88, 92), ('Camera', 90, 94), ('Battery', 82, 78), ('Price', 70, 62)] %}
+    <div class="row">
+      <span class="lbl">{{ name }}</span>
+      <div class="bars">
+        <i class="bar a" style="--w:{{ a }}%"></i>
+        <i class="bar b" style="--w:{{ b }}%"></i>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap showcase">
+  <div class="stage">
+    <div class="orb"></div>
+    {% for s in showcase %}
+    <a class="float f{{ loop.index }}" href="/product/{{ s.id }}" aria-label="{{ s.name }}">
+      {{ device_svg(s) }}
+      <span class="chip">{{ s.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap tiles">
+  {% for c in CATS %}
+  <a class="tile" href="/products?category={{ c }}"><span class="t-ico">{{ ICONS[c] }}</span><h2>{{ t('nav_' + c) }}</h2></a>
+  {% endfor %}
+</section>
+
+{% if deals %}
+<section class="wrap">
+  <h2 class="sec-title">{{ t('offers_title') }}</h2>
+  <div class="grid">{% for p in deals %}{{ card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if not premium %}
+<section class="wrap">
+  <div class="ads" id="ads">
+    <article class="ad" style="--c1:#3047FF;--c2:#8a5cff">
+      <span class="ad-tag">Sponsored</span>
+      <h3>VoltMax: 100W ⚡</h3>
+      <p>Fast &amp; safe chargers.</p>
+      <a class="btn btn-ghost" href="/products?category=charger">{{ t('nav_charger') }}</a>
+    </article>
+    <article class="ad" style="--c1:#e0343a;--c2:#ff8a3d">
+      <span class="ad-tag">Sponsored</span>
+      <h3>SoundWave 🎧</h3>
+      <p>Noise cancelling, best prices.</p>
+      <a class="btn btn-ghost" href="/products?category=headphone">{{ t('nav_headphone') }}</a>
+    </article>
+    <article class="ad" style="--c1:#0d8a6a;--c2:#2f9bd8">
+      <span class="ad-tag">Sponsored</span>
+      <h3>ProBook 💻</h3>
+      <p>Student laptops.</p>
+      <a class="btn btn-ghost" href="/products?category=laptop">{{ t('nav_laptop') }}</a>
+    </article>
+    <div class="dots"></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap stats">
+  <div><b>{{ stats.devices }}</b><span>{{ t('stat_devices') }}</span></div>
+  <div><b>{{ stats.brands }}</b><span>{{ t('stat_brands') }}</span></div>
+  <div><b>{{ stats.reviews }}</b><span>{{ t('stat_reviews') }}</span></div>
+  <div><b>{{ stats.users }}</b><span>{{ t('stat_users') }}</span></div>
+</section>
+
+<section class="wrap">
+  <h2 class="sec-title">{{ t('latest') }}</h2>
+  <div class="grid">{% for p in products %}{{ card(p) }}{% endfor %}</div>
+</section>
+
+<section class="wrap">
+  <h2 class="sec-title">{{ t('top_rated') }}</h2>
+  <div class="grid">{% for p in top %}{{ card(p) }}{% endfor %}</div>
+</section>
+
+<script src="{{ url_for('static', filename='ads.js') }}"></script>
+{% endblock %}

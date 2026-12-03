@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% block title %}{{ t('devices') }} | MiHay TechZone{% endblock %}
+{% block content %}
+<section class="wrap">
+  <h1 class="sec-title">{{ t('devices') }}</h1>
+  <form class="filters" method="get" action="/products">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}">
+    <select name="category">
+      <option value="">{{ t('all_types') }}</option>
+      {% for key in CATS %}
+      <option value="{{ key }}" {{ 'selected' if category == key }}>{{ t('nav_' + key) }}</option>
+      {% endfor %}
+    </select>
+    <select name="brand">
+      <option value="">{{ t('all_brands') }}</option>
+      {% for b in brands %}
+      <option value="{{ b }}" {{ 'selected' if b == brand }}>{{ b }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      <option value="">{{ t('sort') }}</option>
+      <option value="newest" {{ 'selected' if sort == 'newest' }}>{{ t('newest') }}</option>
+      <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>{{ t('price_asc') }}</option>
+      <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>{{ t('price_desc') }}</option>
+      <option value="rating" {{ 'selected' if sort == 'rating' }}>{{ t('rating_top') }}</option>
+    </select>
+    <button class="btn btn-primary" type="submit">{{ t('apply') }}</button>
+  </form>
+
+  <p class="muted">{{ products|length }} {{ t('results') }}</p>
+
+  {% if products %}
+  <div class="grid">{% for p in products %}{{ card(p) }}{% endfor %}</div>
+  {% else %}
+  <p class="empty">{{ t('no_results') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

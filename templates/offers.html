@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% block title %}{{ t('offers_title') }} | MiHay TechZone{% endblock %}
+{% block content %}
+<section class="wrap">
+  <div class="deal-banner">
+    <div><h1>{{ t('offers_title') }}</h1><p>{{ t('offers_sub') }}</p></div>
+    <div class="countdown"><small>{{ t('ends_in') }}</small><b id="cd">--:--:--</b></div>
+  </div>
+  <div class="grid">{% for p in products %}{{ card(p) }}{% endfor %}</div>
+</section>
+<script>
+(function () {
+  var end = {{ end_ts }}, el = document.getElementById('cd');
+  function tick() {
+    var d = Math.max(0, end - Date.now());
+    var h = Math.floor(d / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+    el.textContent = [h, m, s].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+{% endblock %}

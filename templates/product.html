@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} | MiHay TechZone{% endblock %}
+{% block content %}
+<section class="wrap detail">
+  <div class="viewer">
+    <div class="scene" id="scene" data-kind="{{ 'phone' if p.category == 'phone' else 'flat' }}">
+      {% if p.category == 'phone' %}
+      <div class="obj phone" id="obj">
+        <div class="face front"><span class="notch"></span><span class="clock">10:09</span></div>
+        <div class="face back"><div class="svgwrap">{{ device_svg(p) }}</div></div>
+        <div class="face side right"></div>
+        <div class="face side left"></div>
+        <div class="face side top"></div>
+        <div class="face side bottom"></div>
+      </div>
+      {% else %}
+      <div class="obj flat" id="obj">
+        <div class="face fl-front">{{ device_svg(p) }}</div>
+        <div class="face fl-back">{{ device_svg(p) }}</div>
+      </div>
+      {% endif %}
+    </div>
+    <p class="hint">اسحبي لتدوير الجهاز 360°</p>
+    <button class="btn btn-ghost" id="spin" type="button">إيقاف / تشغيل الدوران</button>
+  </div>
+
+  <div class="info">
+    <p class="muted">{{ p.brand }} | {{ p.year }}</p>
+    <h1>{{ p.name }}</h1>
+    <p class="price-big">${{ p.price|int }} <span class="rate">★ {{ p.rating }}</span></p>
+
+{% set labels = ['الصوت', 'العزل', 'البطارية'] if p.category == 'headphone' else ['السرعة', 'الأمان', 'الجودة'] if p.category == 'charger' else ['الجودة', 'المتانة', 'القيمة'] if p.category in ['camera','monitor','keyboard','mouse','tablet','cable','stand'] else ['الأداء', 'الكاميرا', 'البطارية'] %}
+    {% set labels = ['الصوت', 'العزل', 'البطارية'] if p.category == 'headphone' else ['السرعة', 'الأمان', 'الجودة'] if p.category == 'charger' else ['الأداء', 'الكاميرا', 'البطارية'] %}
+    <div class="meters">
+      {% for label, v in [(labels[0], p.performance), (labels[1], p.camera), (labels[2], p.battery)] %}
+      <div class="meter"><span>{{ label }}</span><div class="track"><i style="width:{{ v }}%"></i></div><b>{{ v }}</b></div>
+      {% endfor %}
+    </div>
+
+    <ul class="spec-list">
+      <li><span>السنة</span><b>{{ p.year }}</b></li>
+      {% if p.category == 'headphone' %}
+      <li><span>النوع</span><b>{{ p.screen }}</b></li>
+      <li><span>البطارية</span><b>{{ p.storage }} ساعة</b></li>
+      {% elif p.category in ['camera','monitor','keyboard','mouse','tablet','cable','stand'] %}
+      <li><span>المواصفات</span><b>{{ p.screen }}</b></li>
+      {% elif p.category == 'charger' %}
+      <li><span>النوع</span><b>{{ p.screen }}</b></li>
+      <li><span>القدرة</span><b>{{ p.ram }}W</b></li>
+      {% if p.storage %}<li><span>السعة</span><b>{{ p.storage }} mAh</b></li>{% endif %}
+      {% else %}
+      <li><span>الشاشة</span><b>{{ p.screen }}"</b></li>
+      <li><span>الرام</span><b>{{ p.ram }} GB</b></li>
+      <li><span>التخزين</span><b>{{ p.storage }} GB</b></li>
+      {% endif %}
+    </ul>
+
+    <div class="info-actions">
+      <button class="fav" type="button" data-id="{{ p.id }}" aria-label="المفضلة" aria-pressed="false">♡</button>
+      <a class="btn btn-primary" href="/compare?a={{ p.id }}">قارني مع جهاز آخر</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="reviews">
+  <h2 class="sec-title">التقييمات والتعليقات{% if avg %} · ★ {{ avg }} ({{ reviews|length }}){% endif %}</h2>
+  {% for m in get_flashed_messages() %}<p class="alert">{{ m }}</p>{% endfor %}
+
+  {% if current_user.is_authenticated %}
+  <form class="review-form" method="post" action="/product/{{ p.id }}/review">
+    <div class="stars-input">
+      {% for n in [5, 4, 3, 2, 1] %}
+      <input type="radio" id="st{{ n }}" name="stars" value="{{ n }}"><label for="st{{ n }}" title="{{ n }}">★</label>
+      {% endfor %}
+    </div>
+    <textarea name="comment" rows="3" maxlength="500" placeholder="شو رأيك بالجهاز؟" required></textarea>
+    <button class="btn btn-primary" type="submit">نشر</button>
+  </form>
+  {% else %}
+  <p class="muted"><a class="link" href="/login">سجّلي دخول</a> لتضيفي تقييمك.</p>
+  {% endif %}
+
+  {% for r in reviews %}
+  <article class="review">
+    <div class="rv-head">
+      <b>{{ r.user.username }}</b>
+      <span class="rate">{{ '★' * r.stars }}{{ '☆' * (5 - r.stars) }}</span>
+      <span class="muted">{{ r.created_at.strftime('%Y-%m-%d') }}</span>
+    </div>
+    <p>{{ r.comment }}</p>
+  </article>
+  {% else %}
+  <p class="empty">ما في تعليقات بعد. كوني أول وحدة تقيّم!</p>
+  {% endfor %}
+</section>
+
+{% if similar %}
+<section class="wrap">
+  <h2 class="sec-title">أجهزة مشابهة</h2>
+  <div class="grid">
+    {% for s in similar %}
+    <article class="card">
+      <button class="fav" type="button" data-id="{{ s.id }}" aria-label="أضف للمفضلة" aria-pressed="false">♡</button>
+      <div class="shot">{{ device_svg(s) }}</div>
+      <h3><a href="/product/{{ s.id }}">{{ s.name }}</a></h3>
+      <p class="muted">{{ s.brand }} | {{ s.year }}</p>
+      <div class="meta"><strong>${{ s.price|int }}</strong><span class="rate">★ {{ s.rating }}</span></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<script src="{{ url_for('static', filename='viewer.js') }}"></script>
+{% endblock %}
